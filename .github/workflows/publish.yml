@@ -46,7 +46,7 @@ jobs:
     timeout-minutes: 5
     steps:
       - name: Run changelog cli action
-        uses: monta-app/changelog-cli-action@main
+        uses: monta-app/changelog-cli-action/public@main
         with:
           service-name: "Open Telemetry Extension"
           github-release: true
