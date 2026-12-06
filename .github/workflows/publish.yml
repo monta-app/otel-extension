@@ -5,15 +5,17 @@ on:
     tags:
       - 'v*'
 
-permissions:
-  contents: write
-  packages: write
+# Each job declares its own permissions.
+permissions: {}
 
 jobs:
   publish:
     name: Publish otel extension
     runs-on: linux-arm64
     timeout-minutes: 30
+    permissions:
+      contents: write  # upload-release-action attaches the jar to the release; checkout
+      packages: write  # :otel-bom:publish pushes to GitHub Packages (maven.pkg.github.com)
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
@@ -46,6 +48,8 @@ jobs:
     name: Create and publish change log
     runs-on: linux-arm64
     timeout-minutes: 5
+    permissions:
+      contents: write  # changelog-cli-action creates the GitHub release
     steps:
       - name: Run changelog cli action
         uses: monta-app/changelog-cli-action/public@main
