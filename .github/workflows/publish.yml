@@ -13,7 +13,7 @@ jobs:
     runs-on: linux-arm64
     timeout-minutes: 30
     permissions:
-      contents: write  # upload-release-action attaches the jar to the release; checkout
+      contents: write  # gh release attaches the jar to the release; checkout
       packages: write  # :otel-bom:publish pushes to GitHub Packages (maven.pkg.github.com)
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -24,17 +24,16 @@ jobs:
         with:
           java-version: '25'
           distribution: 'corretto'
-          cache: 'gradle'
       - name: Verify and build jar
         run: ./gradlew --no-daemon check shadowJar
       - name: Upload binaries to release
-        uses: svenstaro/upload-release-action@29e53e917877a24fad85510ded594ab3c9ca12de # v2
-        with:
-          repo_token: ${{ secrets.GITHUB_TOKEN }}
-          file: build/libs/otel-extension.jar
-          asset_name: otel-extension
-          tag: ${{ github.ref }}
-          overwrite: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp build/libs/otel-extension.jar "$RUNNER_TEMP/otel-extension"
+          gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1 \
+            || gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag --notes ""
+          gh release upload "$GITHUB_REF_NAME" "$RUNNER_TEMP/otel-extension" --repo "$GITHUB_REPOSITORY" --clobber
       - name: Publish otel-bom to GitHub Packages
         env:
           GITHUB_ACTOR: ${{ github.actor }}
